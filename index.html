@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>百人一首絵巻</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 古いかるた箱を開けて、物知りの先輩が一枚ずつ裏話をしてくれる
+   IDEA: 畳の上に広げた本物の読み札。札を手に取ると、その人の事件が語られる
+   PICTURE: 手描きの古い読み札100枚（歌仙絵）。扉は畳に散らばる札、章は札の行列
+   COLOUR and TYPE: 畳の黄緑と鳥の子紙、群青・緑青、朱は番号だけ。Shippori Mincho B1＋Zen Kaku Gothic New
+   LAYOUT: 扉→壱 基本→弐 年表→参 七章（札の行列→時代の説明→札の一覧） */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe6d2,#12181b);--ink:light-dark(#231e18,#ece4d3);--sub:light-dark(#5f5546,#aaa08e);
+--gun:light-dark(#2c4f96,#86a3e0);--roku:light-dark(#3a7f69,#73c2a6);--kin:light-dark(#b58a2c,#d8b660);
+--shu:light-dark(#bf3f27,#f08164);--card:light-dark(#faf5ea,#1a2226);--line:light-dark(#d6c7a6,#2f3b3f);--soft:light-dark(#e6dbc1,#1f292d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.m{font-family:"Shippori Mincho B1","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--shu);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.k{display:block;width:100%;height:auto;aspect-ratio:300/423;object-fit:cover;background:#e9dfc6;border-radius:3px;box-shadow:0 1px 0 #fff8 inset,0 6px 14px #0003}
+/* 扉：畳に札 */
+.hero{position:relative;overflow:hidden;color:#231e18;
+ background:repeating-linear-gradient(90deg,#c9bd84 0 3px,#bfb277 3px 6px),#c4b77c}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 0 49.6%,#5b4b2a55 49.6% 50.4%,#0000 50.4%),radial-gradient(ellipse at 30% 40%,#fff3 0,#0000 60%)}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;min-height:clamp(560px,74vh,700px);padding-block:40px}
+.tanzaku{background:#f7f0de;border:1px solid #b58a2c;box-shadow:0 24px 50px #0004;padding:clamp(22px,3vw,40px);max-width:560px;z-index:2}
+.tanzaku h1{font-size:clamp(34px,5vw,52px);line-height:1.12;margin:0 0 14px;font-weight:800;text-wrap:balance}
+.tanzaku p{margin:0 0 10px;color:#4b4235}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;text-decoration:none;color:inherit;font-size:15px}
+.btn.f{background:#2c4f96;border-color:#2c4f96;color:#fff}
+.spread{position:relative;height:clamp(420px,60vh,560px)}
+.spread button{position:absolute;width:clamp(110px,13vw,160px);padding:0;border:0;background:none;transition:transform .25s}
+.spread button:hover{transform:translateY(-8px) rotate(0deg)!important;z-index:3}
+.spread button img{box-shadow:0 10px 22px #0005}
+/* 今日の一首 */
+.pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;background:var(--card);border:1px solid var(--line);padding:18px;margin-top:-1px}
+.pick .lb{font-size:13px;color:var(--kin);font-weight:700}
+.pick .who{font-weight:700;font-size:18px;margin:2px 0 4px}
+.pick .poem{font-size:17px;line-height:1.7;margin:0 0 8px}
+.pick .hk{margin:0 0 12px}
+.pick .bt{display:flex;gap:8px;flex-wrap:wrap}
+.pick .bt button{min-height:42px;border-radius:999px;border:1.5px solid var(--gun);background:transparent;color:var(--gun);padding:6px 16px;font-size:14px}
+.pick .bt button.f{background:var(--gun);color:#fff}
+/* 見出し札 */
+.sec{padding:clamp(40px,6vw,80px) 0}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin-bottom:26px}
+.sh .no{width:64px;height:64px;display:grid;place-items:center;background:var(--gun);color:#fff;font-size:30px;font-weight:800;border-radius:4px;box-shadow:4px 4px 0 var(--kin)}
+.sh h2{font-size:clamp(26px,3.4vw,38px);line-height:1.2;margin:2px 0 6px}
+.sh .what{margin:0;color:var(--sub);font-size:15px}.sh .what b{color:var(--ink)}
+/* 壱 */
+.basics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--roku);padding:16px 18px}
+.tile h3{margin:0 0 6px;font-size:17px}.tile p{margin:0;font-size:15px;color:var(--sub)}
+.tile .big{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:6px}
+.tile.w{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
+.kake{margin-top:16px;background:var(--soft);padding:20px;display:grid;grid-template-columns:140px auto minmax(0,1fr);gap:22px;align-items:center}
+.kake .v{writing-mode:vertical-rl;font-size:19px;height:200px;line-height:1.9;white-space:nowrap}
+.kake mark{background:none;color:var(--shu);font-weight:800;text-decoration:underline 2px}
+/* 弐 年表 */
+.fig{position:relative;height:310px;background:var(--card);border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dot{cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.5;padding:6px 10px;border-radius:4px;max-width:260px;z-index:3}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* 操作バー */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.bar .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+.bar .lb{font-size:13px;color:var(--sub);font-weight:700}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;min-height:38px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--gun);border-color:var(--gun);color:#fff}
+.srch{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-size:16px;width:min(220px,100%)}
+.chn{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+.chn a{flex:none;font-size:14px;color:var(--sub);text-decoration:none;padding:4px 10px;border-radius:4px;border:1px solid transparent}
+.chn a:hover{border-color:var(--line);color:var(--ink)}.chn a b{color:var(--shu);margin-right:4px}
+.sp{flex:1}.count{font-size:14px;color:var(--sub)}
+.chrow{display:flex;align-items:center;gap:8px}.chrow .chn{flex:1}.fbtn{display:none;flex:none}
+/* 章 */
+.ch{padding:44px 0 20px}
+.strip{position:relative;background:linear-gradient(#c9a64e,#a98330);padding:18px 0 18px clamp(14px,3vw,28px);display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:center;overflow:hidden}
+.strip .lab{background:#f7f0de;border:1px solid #8a6a2a;padding:14px 18px;color:#231e18}
+.strip .lab small{display:block;font-size:13px;color:#8a6a2a;font-weight:700}
+.strip .lab h3{margin:0;font-size:clamp(21px,2.3vw,28px);line-height:1.3;word-break:auto-phrase;text-wrap:balance}
+.row-k{display:flex;gap:10px;overflow:hidden;mask-image:linear-gradient(90deg,#000 80%,#0000)}
+.row-k img{width:96px;flex:none}
+.info{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0 22px}
+.box{background:var(--card);border:1px solid var(--line);padding:14px 16px}
+.box h4,.blk h4{margin:0 0 6px;font-size:14px;color:var(--roku);display:flex;gap:6px;align-items:center}
+.box h4::before,.blk h4::before{content:"";width:8px;height:8px;background:var(--kin);transform:rotate(45deg)}
+.box p{margin:0;font-size:15px}
+.ev{list-style:none;margin:0;padding:0;font-size:14px}
+.ev li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px;padding:3px 0;border-bottom:1px dotted var(--line)}
+.ev b{color:var(--shu);white-space:nowrap}
+.pp{display:flex;flex-wrap:wrap;gap:6px}
+.pp button{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:4px 10px;font-size:14px;min-height:36px}
+.gl{font-size:14px;color:var(--sub);font-weight:700;margin:0 0 10px}
+/* 札カード */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.fuda{background:var(--card);border:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;padding:14px;transition:transform .2s,box-shadow .2s}
+.fuda:hover{transform:translateY(-3px);box-shadow:0 12px 26px light-dark(#5a432033,#0007)}
+.fuda .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fuda .n{color:var(--shu);font-weight:800;font-size:20px}
+.fuda .pt{font-weight:700;font-size:16px;line-height:1.4}
+.fuda .ag{font-size:13px;color:var(--sub)}
+.fuda .poem{font-size:15px;line-height:1.65;margin:6px 0 0}
+.lbl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--roku);padding:0 7px;border-radius:2px;margin:8px 0 2px}
+.fuda .hk{font-size:14.5px;line-height:1.65;margin:0}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;padding:0 8px;border:1px solid var(--line);border-radius:2px;color:var(--sub)}
+.quiz .lo{filter:blur(6px);transition:filter .3s}.quiz .rv .lo{filter:none}
+.quiz .fuda:not(.rv) .poem::after{content:"▶ 札を押すと下の句が出ます";display:block;font:700 12px/1.6 "Zen Kaku Gothic New",sans-serif;color:var(--shu)}
+.hide{display:none!important}
+rt{font-size:.5em;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:400;color:var(--sub);letter-spacing:0}
+.noruby rt{display:none}
+.fuda rt{font-size:.62em}
+.pt rt,h3 rt,.who rt{font-size:.55em}
+.fuda .poem{line-height:2.1}.dpoem{line-height:2.2}
+.fuda.more{display:none}.ch.open .fuda.more,.filtering .fuda.more{display:grid}
+.moreb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}.moreb button,.moreb a{min-height:44px;padding:8px 20px;border-radius:999px;border:1.5px solid var(--gun);background:var(--card);color:var(--gun);font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.ch.open .moreb .mb,.filtering .moreb .mb{display:none}
+.empty{padding:30px;text-align:center;color:var(--sub)}
+/* 詳細 */
+.ov{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
+.dl{position:relative;background:var(--bg);max-width:900px;width:100%;max-height:94vh;overflow:auto;border:1px solid var(--kin)}
+.dtop{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 26px;background:var(--soft);border-bottom:1px solid var(--line)}
+.dtop span{font-weight:800;color:var(--shu)}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px}
+.dbody{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;padding:26px}
+.dbody h3{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.2}
+.dbody .meta{font-size:14px;color:var(--sub);margin-bottom:14px}
+.dpoem{font-size:20px;line-height:1.8;background:var(--soft);padding:12px 16px;border-left:3px solid var(--kin);margin-bottom:16px}
+.blk{margin-bottom:14px}.blk p{margin:0}
+.neta{font-size:18px;font-weight:700;line-height:1.6}
+.rel{display:flex;gap:8px;flex-wrap:wrap}
+.rel button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:4px 10px 4px 4px;font-size:14px;min-height:44px}
+.rel img{width:30px;box-shadow:none}
+.pn{display:flex;justify-content:space-between;gap:8px;padding:0 26px 22px}
+.pn button{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:6px;padding:6px 14px;font-size:14px}
+footer{padding:40px 0 56px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
+footer p{max-width:52em;margin:0 0 8px}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr)}.spread{height:300px}.info{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:minmax(0,1fr);padding-right:14px}}
+@media(max-width:600px){html{scroll-padding-top:64px}.fbtn{display:inline-flex}.bar .row{display:none}.bar.open .row{display:flex}.dbody{display:block;padding:18px}.dbody>div:first-child{float:left;width:88px;margin:0 14px 6px 0}.dbody .dpoem,.dbody .blk{clear:both}.dtop{padding-left:18px}.pn{padding:0 18px 18px}.pick .bt button{flex:1}.kake{grid-template-columns:100px minmax(0,1fr)}.kake .v{writing-mode:horizontal-tb;height:auto;font-size:17px;white-space:normal}.kake>div:last-child{grid-column:1/-1}.grid{grid-template-columns:minmax(0,1fr)}.fuda{grid-template-columns:96px minmax(0,1fr);gap:12px}.pick{grid-template-columns:100px minmax(0,1fr)}.sh .no{width:52px;height:52px;font-size:24px}.spread button{width:96px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="top"><div class="wrap in">
+ <div class="tanzaku">
+  <h1 class="m">百人一首は、<br>王朝550年の<br>噂話だった。</h1>
+  <p>流罪になった上皇、地獄に通った役人、歌合で負けて寝込んだ歌人。かるたの札の裏には、王朝の事件がそのまま貼りついています。</p>
+  <p>暗記はしなくてOK。札を一枚ずつめくるように、人と時代のネタとして読んでいく百人一首です。</p>
+  <div class="go"><a class="btn f" href="#s1">基本から読む</a><a class="btn" href="#s3">百首を見る</a></div>
+ </div>
+ <div class="spread" id="spread" aria-label="札を押すと裏話が開きます"></div>
+</div></header>
+
+<div class="wrap"><div class="pick" aria-live="polite">
+ <img class="k" id="gI" alt="">
+ <div><div class="lb">今日の一首（ランダム）</div><div class="who" id="gW"></div><p class="poem m" id="gP"></p>
+  <p class="hk"><span class="lbl">ネタ</span><br><span id="gH"></span></p>
+  <div class="bt"><button class="f" id="gMore">裏話を読む</button><button id="gNext">別の一首を引く</button></div></div>
+</div></div>
+
+<main>
+<section class="sec" id="s1"><div class="wrap">
+ <div class="sh"><div class="no m">壱</div><div><h2 class="m">そもそも百人一首って何？</h2>
+  <p class="what"><b>この章で分かること：</b>誰が・いつ・何のために選んだのか。歌を読むときのコツ。</p></div></div>
+ <div class="basics">
+  <div class="tile w"><img class="k" src="img/k097.jpg" alt="97番 藤原定家の読み札"><div><div class="big m">藤原定家</div><h3>選んだ人</h3><p>鎌倉時代初めの歌人（97番）。父の俊成（83番）も歌の大家です。</p></div></div>
+  <div class="tile"><div class="big m">1235年ごろ</div><h3>選んだ時期</h3><p>親戚の宇都宮頼綱に頼まれ、京都・小倉山の山荘の襖に貼る色紙として選んだのが始まりとされます。だから正式名は「小倉百人一首」。</p></div>
+  <div class="tile"><div class="big m">約550年</div><h3>入っている時代</h3><p>1番の天智天皇（7世紀）から100番の順徳院（13世紀）まで、だいたい時代順に一人一首。</p></div>
+  <div class="tile"><div class="big m">恋が最多</div><h3>歌のテーマ</h3><p>100首のうち恋の歌が43首でいちばん多く、次が秋の歌。かるた遊びとして庶民に広まったのは江戸時代です。</p></div>
+ </div>
+ <div class="kake">
+  <img class="k" src="img/k009.jpg" alt="9番 小野小町の読み札">
+  <div class="v m"><ruby>花<rt>はな</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>は<br>うつりにけりな<br>いたづらに<br>わが<ruby>身世<rt>みよ</rt></ruby>に<mark>ふる</mark><br><mark>ながめ</mark>せしまに</div>
+  <div><h3 class="m" style="margin:0 0 6px;font-size:22px">読むコツ：一つの言葉に二つの意味（掛詞）</h3>
+  <p style="margin:0 0 8px">9番・小野小町の歌では、「ふる」が<b>降る（雨）</b>と<b>経る（年月が過ぎる）</b>、「ながめ」が<b>長雨</b>と<b>眺め（物思い）</b>の二重の意味。「雨で桜が色あせた」と「私も年を取った」が、同じ言葉で同時に語られています。</p>
+  <p style="margin:0;color:var(--sub);font-size:15px">札の絵は「読み札」と呼ばれる、読み手が読み上げるほうの札です。歌人の姿と、崩し字で書かれた歌が描かれています。</p></div>
+ </div>
+</div></section>
+
+<section class="sec" id="s2" style="padding-top:0"><div class="wrap">
+ <div class="sh"><div class="no m">弐</div><div><h2 class="m">年表で見る、百首の550年</h2>
+  <p class="what"><b>この章で分かること：</b>100人がどの時代に、どんな事件のそばで歌を詠んだか。点を押すと裏話が開きます。点の位置は、その歌人が活躍したおおよその年です。</p></div></div>
+ <div class="fig" id="fig"><svg id="tl" role="img" aria-label="百人一首の歌人の年表"></svg><div class="tip hide" id="tip"></div></div>
+ <div class="legend"><span><i style="background:var(--shu)"></i>「事件」タグの歌（政変・流罪・暗殺・スキャンダル・歌のバトルなど、ドラマがあるもの）</span><span><i style="background:var(--gun)"></i>その他の歌</span><span>上の旗＝その時代の大きな出来事</span><span>帯の区切り＝下の七つの章</span></div>
+</div></section>
+
+<section id="s3">
+ <div class="wrap"><div class="sh"><div class="no m">参</div><div><h2 class="m">七つの章で読む、全百首</h2>
+  <p class="what"><b>この章で分かること：</b>時代ごとに「どんな時代？→何が起きた？→この時代の歌」の順で読めます。札を押すと裏話が開きます。</p></div></div></div>
+ <div class="bar"><div class="wrap">
+  <div class="chrow"><nav class="chn" id="chn" aria-label="章へ移動"></nav><button class="chip fbtn" id="fbtn" aria-expanded="false">絞り込み</button></div>
+  <div class="row"><span class="lb">テーマ</span><span id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+   <input class="srch" id="q" type="search" placeholder="歌人・言葉で探す" aria-label="歌人や言葉で探す">
+   <span class="sp"></span><span class="count" id="cnt"></span>
+   <button class="chip" id="rbt" aria-pressed="true">ふりがな</button>
+   <button class="chip" id="quiz" aria-pressed="false">下の句クイズ</button></div>
+ </div></div>
+ <div class="wrap" id="chs"></div>
+ <div class="wrap"><div class="empty hide" id="none">条件に合う歌がありません。テーマを「すべて」にするか、言葉を変えてみてください。</div></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <p>札の画像：古い手描きかるたの読み札のスキャン画像（GitHub「rei-m/web_hyakuninisshu」、MITライセンスで公開されているものを使用）。</p>
+ <p>年齢は当時の数え年です。年表の位置や「〜年ごろ」は、歌人が活躍したおおよその年の目安です。伝説として語られている話（小野篁の冥界通い、壬生忠見の悶死など）は、本文でもそう書き分けています。</p>
+</div></footer>
+
+<div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dl" id="dl"></div></div>
+
+<script src="data.js"></script>
+<script src="ruby.js"></script>
+<script>
+{
+const CH=[
+{id:"asuka",no:"第一章",era:"飛鳥・奈良",span:"7〜8世紀",s:660,e:765,t:"天皇が自ら詠んだ時代",bg:"国の形そのものを作っていた時代。大化の改新、壬申の乱、遷都と、歴史の教科書の主役たちが歌を残しています。多くは万葉集の歌で、百人一首では言葉が平安風に少し書き換えられているのも面白いところ。",ev:[["645年","大化の改新"],["672年","壬申の乱"],["710年","平城京に遷都"],["753年","仲麻呂の帰国船が難破"]],pp:[1,2,3,7]},
+{id:"rokkasen",no:"第二章",era:"平安前期",span:"9世紀",s:820,e:900,t:"六歌仙と、くせ者たち",bg:"遣唐使の時代が終わりに向かい、和歌が「恋とおしゃれの道具」になっていく時期。紀貫之が古今集の序文で名前を挙げた六歌仙（小町・業平・遍昭など）がこのあたりです。恋のスキャンダルと流罪と伝説の宝庫。",ev:[["838年","小野篁、遣唐使を拒んで流罪"],["866年","応天門の変。藤原良房が摂政に"],["884年","陽成天皇、17歳で退位"],["894年","遣唐使の派遣を停止"]],pp:[9,17,11,13]},
+{id:"fujiwara",no:"第三章",era:"平安中期のはじめ",span:"900年前後",s:900,e:940,t:"道真の怨霊と、古今和歌集",bg:"藤原氏が天皇の親戚として権力を握っていく時代。ライバルの菅原道真は大宰府に流され、死後に都で落雷や疫病が続いたことで怨霊として恐れられました。同じころ、紀貫之らが初の勅撰和歌集『古今和歌集』を作ります。",ev:[["901年","菅原道真、大宰府へ左遷"],["905年","古今和歌集の編集命令"],["930年","清涼殿に落雷。道真の祟りと噂"],["939年","平将門の乱"]],pp:[24,35,26,29]},
+{id:"salon",no:"第四章",era:"平安中期",span:"10世紀後半",s:940,e:1000,t:"歌がうまいと出世できた",bg:"宮中で「歌合」というチーム対抗の和歌バトルが大流行。一首の出来が評判と出世に直結しました。清原家のように代々歌人を出す家も現れ、藤原兼家・道長親子が権力の頂点へ向かっていきます。",ev:[["951年","梨壺で後撰和歌集の編集開始"],["960年","天徳内裏歌合（40番 対 41番）"],["995年","藤原道長が政権を握る"],["995年","実方、陸奥守に（左遷伝説）"]],pp:[40,41,53,51]},
+{id:"nyobo",no:"第五章",era:"平安中期の頂点",span:"1000年前後",s:1000,e:1060,t:"女房たちの黄金期",bg:"藤原道長の全盛期。道長の娘・彰子に紫式部や和泉式部が、ライバル家の定子に清少納言が仕えました。后どうしの競争が、そのまま女性作家たちの才能の競争になった時代です。",ev:[["1000年","定子と彰子、二人の后が並び立つ"],["1008年","源氏物語が宮中で評判に"],["1016年","三条天皇、道長の圧力で退位"],["1018年","道長「この世をば我が世とぞ思ふ」"]],pp:[57,62,56,60]},
+{id:"insei",no:"第六章",era:"平安後期",span:"11〜12世紀",s:1075,e:1195,t:"院政、そして武士の時代へ",bg:"引退した上皇が実権を握る「院政」の時代。天皇家と摂関家の内輪もめに武士が呼び込まれ、保元・平治の乱を経て平清盛が台頭、やがて源平合戦へ。歌人にも元武士や戦の敗者が増えていきます。",ev:[["1086年","白河上皇の院政が始まる"],["1156年","保元の乱。崇徳院が讃岐へ"],["1159年","平治の乱。平清盛の台頭"],["1185年","壇ノ浦の戦い。平家滅亡"]],pp:[77,86,83,89]},
+{id:"kamakura",no:"第七章",era:"鎌倉初期",span:"13世紀",s:1195,e:1240,t:"そして王朝は終わる",bg:"鎌倉幕府ができ、政治の中心は武士へ。将軍・源実朝は暗殺され、権力を取り戻そうとした後鳥羽院は承久の乱に敗れて流罪に。百人一首は、この幕切れを見届けた定家の手で選ばれました。",ev:[["1205年","新古今和歌集"],["1219年","源実朝、鶴岡八幡宮で暗殺"],["1221年","承久の乱。後鳥羽院は隠岐、順徳院は佐渡へ"],["1235年ごろ","定家が百首を選ぶ"]],pp:[97,99,93,100]}];
+
+const P=window.HY.map(a=>({n:a[0],p:a[1],ag:a[2],y:a[3],c:a[4],t:a[5].split(" "),a:a[6],b:a[7],m:a[8],h:a[9],s:a[10],r:a[11]}));
+const byN=Object.fromEntries(P.map(x=>[x.n,x]));
+const chOf=Object.fromEntries(CH.map(c=>[c.id,c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const KJ=/([\u4E00-\u9FFF々〆]+)/;
+const rb=(t,r)=>{const rs=(r||"").trim()?r.trim().split(" "):[];let i=0;return t.split(KJ).map((s,j)=>j%2?`<ruby>${esc(s)}<rt>${esc(rs[i++]||"")}</rt></ruby>`:esc(s)).join("")};
+const RU=n=>(window.RB&&window.RB[n]||"|").split("|");
+const up=x=>rb(x.a,RU(x.n)[0]),lo=x=>rb(x.b,RU(x.n)[1]);
+const nm=x=>window.YM&&window.YM[x.n]?`<ruby>${esc(x.p)}<rt>${esc(window.YM[x.n])}</rt></ruby>`:esc(x.p);
+const agr=x=>{const y=window.YA&&window.YA[x.n];if(!y)return esc(x.ag);const [a,...b]=x.ag.split("／");return `<ruby>${esc(a)}<rt>${esc(y)}</rt></ruby>`+(b.length?"／"+esc(b.join("／")):"")};
+const src=n=>`img/k${String(n).padStart(3,"0")}.jpg`;
+const img=(n,lazy=true)=>`<img class="k" src="${src(n)}" alt="${n}番 ${esc(byN[n].p)}の読み札"${lazy?' loading="lazy"':""}>`;
+
+/* 扉：畳に散らばる札 */
+const SP=[[17,4,6,-8],[9,30,0,5],[77,56,8,-4],[57,78,2,9],[62,12,44,6],[1,40,40,-6],[99,66,46,4],[7,86,38,-10]];
+$("spread").innerHTML=SP.map(([n,x,y,r])=>`<button data-go="${n}" style="left:${x}%;top:${y}%;transform:translateX(-50%) rotate(${r}deg)" aria-label="${n}番 ${esc(byN[n].p)}">${img(n,false)}</button>`).join("");
+$("spread").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)open(+g.dataset.go)});
+
+/* 章と札 */
+$("chs").innerHTML=CH.map((c,ci)=>{const ps=P.filter(x=>x.c===c.id).sort((a,b)=>a.n-b.n);
+ return `<section class="ch" id="${c.id}">
+ <div class="strip"><div class="lab"><small>${c.no}｜${esc(c.era)}（${esc(c.span)}）</small><h3 class="m">${esc(c.t)}</h3></div><div class="row-k">${ps.slice(0,12).map(x=>img(x.n)).join("")}</div></div>
+ <div class="info">
+  <div class="box"><h4>どんな時代？</h4><p>${esc(c.bg)}</p></div>
+  <div class="box"><h4>この時代の出来事</h4><ul class="ev">${c.ev.map(e=>`<li><b>${esc(e[0])}</b><span>${esc(e[1])}</span></li>`).join("")}</ul></div>
+  <div class="box"><h4>まず読みたい人</h4><div class="pp">${c.pp.map(n=>`<button data-go="${n}">${n}番 ${esc(byN[n].p)}</button>`).join("")}</div></div>
+ </div>
+ <p class="gl">この章の歌（全${ps.length}首）</p>
+ <div class="grid">${ps.map((x,i)=>`<article class="fuda${i>=6?" more":""}" tabindex="0" role="button" aria-label="${x.n}番 ${esc(x.p)}" data-n="${x.n}">
+  ${img(x.n)}
+  <div><div class="top"><span class="n m">${x.n}</span><span class="pt">${nm(x)}</span></div><div class="ag">${agr(x)}</div>
+  <p class="poem m">${up(x)}<br><span class="lo">${lo(x)}</span></p>
+  <span class="lbl">ネタ</span><p class="hk">${esc(x.h)}</p>
+  <div class="tags">${x.t.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div></article>`).join("")}</div>
+ <div class="moreb">${ps.length>6?`<button class="mb">この章の残り${ps.length-6}首を見る</button>`:""}${CH[ci+1]?`<a href="#${CH[ci+1].id}">次の章へ（${esc(CH[ci+1].era)}）↓</a>`:`<a href="#top">いちばん上へ ↑</a>`}</div></section>`}).join("");
+$("chn").innerHTML=CH.map(c=>`<a href="#${c.id}"><b>${c.no.slice(1,2)}</b>${esc(c.era)}</a>`).join("");
+
+/* 絞り込み */
+const TAGS=["すべて","恋","季節","人生","事件"];let tag="すべて";
+$("chips").innerHTML=TAGS.map(t=>`<button class="chip" aria-pressed="${t===tag}" data-tag="${t}">${t}</button>`).join("");
+function apply(){const q=$("q").value.trim();let n=0;
+ document.querySelectorAll(".fuda").forEach(el=>{const x=byN[el.dataset.n];const ok=(tag==="すべて"||x.t.includes(tag))&&(!q||[x.p,x.ag,x.a,x.b,x.h,String(x.n)].some(s=>s.includes(q)));el.classList.toggle("hide",!ok);if(ok)n++});
+ document.querySelectorAll(".ch").forEach(s=>s.classList.toggle("hide",!s.querySelector(".fuda:not(.hide)")));
+ document.body.classList.toggle("filtering",tag!=="すべて"||!!q);$("cnt").textContent=`${n}首を表示中`;$("none").classList.toggle("hide",n>0)}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-tag]");if(!b)return;tag=b.dataset.tag;document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));apply()});
+$("q").addEventListener("input",apply);apply();
+$("quiz").addEventListener("click",e=>{const on=document.body.classList.toggle("quiz");e.currentTarget.setAttribute("aria-pressed",on);document.querySelectorAll(".rv").forEach(c=>c.classList.remove("rv"))});
+const act=c=>{if(document.body.classList.contains("quiz")&&!c.classList.contains("rv")){c.classList.add("rv");return}open(+c.dataset.n)};
+$("chs").addEventListener("click",e=>{const mb=e.target.closest(".mb");if(mb){mb.closest(".ch").classList.add("open");return}const g=e.target.closest("[data-go]");if(g){open(+g.dataset.go);return}const c=e.target.closest(".fuda");if(c)act(c)});
+$("chs").addEventListener("keydown",e=>{const c=e.target.closest(".fuda");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();act(c)}});
+
+$("rbt").addEventListener("click",e=>{const on=!document.body.classList.toggle("noruby");e.currentTarget.setAttribute("aria-pressed",on)});
+$("fbtn").addEventListener("click",e=>{const o=document.querySelector(".bar").classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)});
+/* 詳細 */
+let last=null;
+function open(n){const x=byN[n];if(!x)return;if(!last)last=document.activeElement;const c=chOf[x.c];const rel=x.r.filter(r=>byN[r]);
+ $("dl").innerHTML=`<div class="dtop"><span class="m">${x.n}番</span><button class="x" id="cls" aria-label="閉じる">×</button></div>
+ <div class="dbody"><div>${img(n,false)}</div><div>
+  <h3 class="m" id="dT">${nm(x)}</h3><div class="meta">${agr(x)}｜${c.no} ${esc(c.era)}・${x.y}年ごろ</div>
+  <div class="blk"><h4>ひとことネタ</h4><p class="neta">${esc(x.h)}</p></div>
+  <div class="dpoem m">${up(x)}<br>${lo(x)}</div>
+  <div class="blk"><h4>いまの言葉で</h4><p>${esc(x.m)}</p></div>
+  <div class="blk"><h4>裏話と時代背景</h4><p>${esc(x.s)}</p></div>
+  ${rel.length?`<div class="blk"><h4>つながる歌</h4><div class="rel">${rel.map(r=>`<button data-go="${r}">${img(r)}${r}番 ${esc(byN[r].p)}</button>`).join("")}</div></div>`:""}
+ </div></div>
+ <div class="pn"><button data-go="${n>1?n-1:100}">← ${n>1?n-1:100}番へ</button><button data-go="${n<100?n+1:1}">${n<100?n+1:1}番へ →</button></div>`;
+ $("ov").classList.remove("hide");$("dl").scrollTop=0;$("cls").focus()}
+function close(){$("ov").classList.add("hide");if(last&&last.focus)last.focus();last=null}
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.id==="cls"){close();return}const g=e.target.closest("[data-go]");if(g)open(+g.dataset.go)});
+document.addEventListener("keydown",e=>{if(!$("ov").classList.contains("hide")&&e.key==="Escape")close()});
+
+/* 今日の一首 */
+let cur=-1;
+function gacha(){let i;do{i=Math.floor(Math.random()*P.length)}while(i===cur);cur=i;const x=P[i];
+ $("gI").src=src(x.n);$("gI").alt=`${x.n}番 ${x.p}の読み札`;$("gW").innerHTML=`${x.n}番　${nm(x)}`;$("gP").innerHTML=`${up(x)}<br>${lo(x)}`;$("gH").textContent=x.h}
+$("gNext").addEventListener("click",gacha);$("gMore").addEventListener("click",()=>open(P[cur].n));$("gI").addEventListener("click",()=>open(P[cur].n));gacha();
+
+/* 年表 */
+const EVS=[[645,"大化の改新"],[672,"壬申の乱"],[710,"平城京"],[794,"平安京"],[901,"道真の左遷"],[905,"古今集"],[960,"天徳歌合"],[1008,"源氏物語"],[1018,"道長の望月"],[1086,"院政"],[1156,"保元の乱"],[1185,"平家滅亡"],[1219,"実朝暗殺"],[1221,"承久の乱"]];
+const s=$("tl"),tip=$("tip"),fg=$("fig");
+function draw(){const W=s.clientWidth,H=s.clientHeight,y0=630,y1=1250,pad=14,nar=W<560;
+ const X=y=>pad+(y-y0)/(y1-y0)*(W-pad*2),base=H-34,top=nar?78:96;let o="";
+ CH.forEach((c,i)=>{const a=X(c.s),b=X(c.e);o+=`<rect x="${a}" y="${top}" width="${Math.max(3,b-a)}" height="${base-top}" fill="${i%2?"var(--roku)":"var(--gun)"}" opacity=".12"/>`;
+  o+=`<text x="${(a+b)/2}" y="${top+14}" text-anchor="middle" font-size="${nar?10:12}" font-weight="700" fill="var(--sub)">${nar?["奈良","六歌仙","道真","歌合","女房","院政","鎌倉"][i]:["飛鳥・奈良","六歌仙","道真","歌合","女房","院政","鎌倉"][i]}</text>`});
+ o+=`<text x="${X(792)}" y="${base-10}" text-anchor="middle" font-size="${nar?9:11}" fill="var(--sub)">${nar?"空白":"この間の歌人はいない"}</text>`;
+ const rows=[[],[],[],[]],fs=nar?10:12;
+ EVS.forEach(([y,t])=>{const x=X(y),w=t.length*fs+6;let r=rows.findIndex(R=>R.every(([a,b])=>x+w<a||x>b+4));if(r<0)r=rows.length-1;rows[r].push([x,x+w]);const ty=6+fs+r*(fs+6);
+  o+=`<line x1="${x}" x2="${x}" y1="${ty-fs+2}" y2="${base}" stroke="var(--shu)" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/><rect x="${x}" y="${ty-fs}" width="${w}" height="${fs+4}" fill="var(--card)"/><text x="${x+3}" y="${ty}" font-size="${fs}" fill="var(--shu)" font-weight="700">${t}</text>`});
+ o+=`<line x1="${pad}" x2="${W-pad}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (nar?[700,900,1100]:[700,800,900,1000,1100,1200]).forEach(t=>{o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${base}" y2="${base+6}" stroke="var(--ink)"/><text x="${X(t)}" y="${base+22}" text-anchor="middle" font-size="12" fill="var(--sub)">${t}年</text>`});
+ const used={},rr=nar?3.6:5,st=nar?7.5:10.5;
+ [...P].sort((a,b)=>a.y-b.y||a.n-b.n).forEach(x=>{const cx=X(x.y),k=Math.round(cx/(rr*2.4));used[k]=(used[k]||0)+1;const cy=Math.max(top+22,base-8-(used[k]-1)*st);
+  o+=`<g class="dot" data-n="${x.n}"><circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="${x.t.includes("事件")?"var(--shu)":"var(--gun)"}" stroke="var(--card)" stroke-width="1.2"/></g>`});
+ s.innerHTML=o}
+const ro=new ResizeObserver(draw);ro.observe(s);
+s.addEventListener("click",e=>{const d=e.target.closest(".dot");if(d)open(+d.dataset.n)});
+s.addEventListener("mousemove",e=>{const d=e.target.closest(".dot");if(!d){tip.classList.add("hide");return}const x=byN[d.dataset.n],r=fg.getBoundingClientRect();
+ tip.innerHTML=`<b>${x.n}番 ${esc(x.p)}</b>（${x.y}年ごろ）<br>${esc(x.h)}`;tip.classList.remove("hide");
+ const L=Math.min(e.clientX-r.left+12,r.width-270);tip.style.left=Math.max(4,L)+"px";tip.style.top=Math.max(4,e.clientY-r.top-80)+"px"});
+s.addEventListener("mouseleave",()=>tip.classList.add("hide"));
+}
+</script>
+</body>
+</html>
