@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>百人一首絵巻</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,11 +14,11 @@
    PICTURE: 手描きの古い読み札100枚（歌仙絵）。扉は畳に散らばる札、章は札の行列
    COLOUR and TYPE: 畳の黄緑と鳥の子紙、群青・緑青、朱は番号だけ。Shippori Mincho B1＋Zen Kaku Gothic New
    LAYOUT: 扉→壱 基本→弐 年表→参 七章（札の行列→時代の説明→札の一覧） */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#efe6d2,#12181b);--ink:light-dark(#231e18,#ece4d3);--sub:light-dark(#5f5546,#aaa08e);
 --gun:light-dark(#2c4f96,#86a3e0);--roku:light-dark(#3a7f69,#73c2a6);--kin:light-dark(#b58a2c,#d8b660);
 --shu:light-dark(#bf3f27,#f08164);--card:light-dark(#faf5ea,#1a2226);--line:light-dark(#d6c7a6,#2f3b3f);--soft:light-dark(#e6dbc1,#1f292d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
